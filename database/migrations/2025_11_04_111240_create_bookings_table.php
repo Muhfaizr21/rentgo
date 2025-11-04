@@ -12,9 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('bookings', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+  $table->id();
+  $table->foreignId('user_id')->constrained()->onDelete('cascade');
+  $table->foreignId('vehicle_id')->constrained()->onDelete('cascade');
+  $table->date('start_date');
+  $table->date('end_date');
+  $table->decimal('total',10,2)->nullable();
+  $table->string('status')->default('pending');
+  $table->timestamps();
+});
+
     }
 
     /**

@@ -12,9 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('vehicles', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+  $table->id();
+  $table->string('name');
+  $table->string('slug')->unique();
+  $table->decimal('price',8,2);
+  $table->string('fuel')->nullable();
+  $table->integer('seats')->default(4);
+  $table->string('transmission')->nullable();
+  $table->string('image')->nullable();
+  $table->text('excerpt')->nullable();
+  $table->timestamps();
+});
+
     }
 
     /**

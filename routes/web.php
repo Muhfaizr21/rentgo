@@ -1,20 +1,65 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\ContactController;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+|--------------------------------------------------------------------------
+| Public Routes (Landing Page)
+|--------------------------------------------------------------------------
+*/
+
+Route::controller(HomeController::class)->group(function () {
+    Route::get('/', 'index')->name('home');
+    Route::get('/cars', 'cars')->name('cars');
+    Route::get('/cars/{id}', 'carDetail')->name('car.detail');
+    Route::get('/about', 'about')->name('about');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::post('/contact', 'sendContact')->name('contact.send');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+/*
+|--------------------------------------------------------------------------
+| Admin Routes (Protected)
+|--------------------------------------------------------------------------
+|
+| Untuk mengamankan dashboard admin, pastikan middleware 'auth' dan 'admin'
+| sudah dideklarasikan di bootstrap/app.php:
+|
+|   $middleware->alias([
+|       'admin' => \App\Http\Middleware\AdminMiddleware::class,
+|   ]);
+|
+| Setelah itu, jalankan php artisan make:middleware AdminMiddleware
+| dan isi logika pengecekan role di sana.
+|
+*/
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
 
-require __DIR__.'/auth.php';
+        // Dashboard utama
+        Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+
+        // CRUD kendaraan
+        Route::resource('vehicles', VehicleController::class);
+
+        // Data kontak (read-only + delete)
+        Route::resource('contacts', ContactController::class)
+            ->only(['index', 'show', 'destroy']);
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Authentication Routes
+|--------------------------------------------------------------------------
+|
+| Ini memuat route login/register/logout dari Breeze atau Fortify.
+|
+*/
+require __DIR__ . '/auth.php';
